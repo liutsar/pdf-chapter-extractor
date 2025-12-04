@@ -20,8 +20,11 @@ def main():
 
     print("\nChapters:\n")
     for level, title, page in toc:
-        if level <= arg_lvl: # Only top-level chapters
-            print(f"- {title} (page {page})")
+        if level <= arg_lvl:
+            title = f"- {title} (page {page})"
+            for i in range(1, level):
+                title = "\t" + title
+            print(title)
 
     doc.close()
 
