@@ -1,32 +1,49 @@
 import sys
 import fitz
 
-def main():
-    if len(sys.argv) < 2:
-        print("You need to provide path to pdf: pdfchapters <path_to_pdf>")
-        sys.exit(1)
+from utils.parse_args import parse_args
+from utils.entries_from_toc import entries_from_toc
+from utils.compute_page_range import compute_page_range
+from utils.entries_selection import entries_selection
 
-    pdf_path = sys.argv[1]
-    arg_lvl = 1
-    if len(sys.argv) > 2:
-        arg = sys.argv[2]
-        if arg.startswith("--level="):
-            arg_lvl = int(arg.split("=", 1)[1])
+
+def main():
+    pdf_path, arg_lvl = parse_args(sys.argv)
 
     doc = fitz.open(pdf_path)
-
-    # Table of Contents
     toc = doc.get_toc(simple=True)
 
-    print("\nChapters:\n")
-    for level, title, page in toc:
-        if level <= arg_lvl:
-            title = f"- {title} (page {page})"
-            for i in range(1, level):
-                title = "\t" + title
-            print(title)
+    if not toc:
+        print("No table of contents found in this PDF.")
+        quit_with_error(doc)
+
+    entries = entries_from_toc(toc, arg_lvl)
+
+    if not entries:
+        print(f"No TOC entries.")
+        quit_with_error(doc)
+
+    selected = entries_selection(entries)
+
+    if not selected:
+        print("No selection made.")
+        quit_with_error()
+
+    start_page, end_page = compute_page_range(toc, selected["idx"], doc.page_count)
+    page_count = end_page - start_page + 1
+
+    print()
+    print(f"Selected: {selected['title']} (level {selected['level']}, starts at page {selected['page']}")
+    print(f"Covers pages {start_page + 1}-{end_page + 1} ({page_count} pages)")
 
     doc.close()
+
+
+def quit_with_error(doc=None):
+    if doc:
+        doc.close()
+    sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
