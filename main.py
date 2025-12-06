@@ -5,6 +5,7 @@ from utils.parse_args import parse_args
 from utils.entries_from_toc import entries_from_toc
 from utils.compute_page_range import compute_page_range
 from utils.entries_selection import entries_selection
+from utils.save_chapter_slice import save_chapter_slice
 
 
 def main():
@@ -33,8 +34,18 @@ def main():
     page_count = end_page - start_page + 1
 
     print()
-    print(f"Selected: {selected['title']} (level {selected['level']}, starts at page {selected['page']}")
+    print(f"Selected: {selected['title']} (level {selected['level']}, starts at page {selected['page']})")
     print(f"Covers pages {start_page + 1}-{end_page + 1} ({page_count} pages)")
+
+    out_file = save_chapter_slice(
+        doc=doc,
+        start_page=start_page,
+        end_page=end_page,
+        title=selected["title"],
+        pdf_path=pdf_path
+    )
+
+    print(f"\nSaved to: {out_file}")
 
     doc.close()
 
